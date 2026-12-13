@@ -1,7 +1,9 @@
 # -*- coding: utf-8 -*-
 """Threshold sweep, false-alarm rate, bootstrap intervals and false-positive examples.
 
-This is the script used for Section V-D of the paper. It expects the layout that
+This is the script used for the evaluation-only operating-point analysis of the
+paper (Fig. 3 and Supplementary Table S17): it is run on the 1,000-iteration
+checkpoints of the E1 and E4 training-budget runs. It expects the layout that
 the accompanying Kaggle notebook builds, namely
 
     /kaggle/working/Cell_Pair/{images,instances}/<name>.png
@@ -15,6 +17,14 @@ Edit the WORK/ROOT constants below when running outside Kaggle. Outputs:
   * the best F1 reachable under a 5% and 10% false-alarm budget
   * sweep.json with the F1(tau) and FAR(tau) curves
   * fp_examples.png with the authentic images flagged most strongly by E4/seed42
+
+The F1(tau) curve is a *per-image* curve: at every threshold the pixel F1 is
+computed on each forged image separately and then averaged over images (and
+over seeds), rather than pooled over the pixels of the whole split. Pooling
+would weight a large manipulated region more heavily than a small one. The
+operating point under a false-alarm budget is the threshold that maximises
+this per-image F1 over the thresholds whose mean FAR is at or below the
+budget (ties resolve to the lowest threshold).
 """
 
 
@@ -161,17 +171,12 @@ def main():
         fg = predict(model, forged, cache)
         au = predict(model, auth, cache)
 
-        hg = np.zeros(NBINS)
-        hb = np.zeros(NBINS)
-        n_gt = n_bg = 0
-        f1_images, tpr_images = [], []
+        f1_images, tpr_images, f1_curves = [], [], []
         for n, p in fg.items():
             g = masks[n]
             h_g, h_b, a, b = hist_of(p, g)
-            hg += h_g
-            hb += h_b
-            n_gt += a
-            n_bg += b
+            # Per-image F1(tau) curve: accumulated over images below.
+            f1_curves.append(curve_from_hist(h_g, h_b, a, b, TAU)[0])
             tp = int(((p > THR) & (g > 0)).sum())
             fp = int(((p > THR) & (g == 0)).sum())
             fn = int(((p <= THR) & (g > 0)).sum())
@@ -185,7 +190,9 @@ def main():
             if cell == "E4" and seed == "42":
                 example_probs[n] = (p, float((p > THR).mean()))
 
-        f1c, prc, rec = curve_from_hist(hg, hb, n_gt, n_bg, TAU)
+        # Average the per-image F1(tau) curves over forged images (equal weight
+        # per image), instead of pooling the pixels of the whole split.
+        f1c = np.mean(f1_curves, axis=0)
         maxp = np.array([p.max() for p in au.values()])
         far_any = np.array([(maxp > t).mean() for t in TAU])
         far_pix_curve = np.array([np.mean([(p > t).mean() for p in au.values()])
@@ -215,7 +222,10 @@ def main():
         picks = {}
         for target in (0.05, 0.10):
             ok = np.where(far <= target)[0]
-            k = int(ok[0]) if ok.size else None
+            # Select the threshold with the highest per-image F1 on the
+            # feasible set. `ok` is in ascending threshold order, so argmax
+            # resolves ties to the lowest threshold.
+            k = int(ok[np.argmax(f1c[ok])]) if ok.size else None
             picks[f"far<={int(target * 100)}"] = (
                 None if k is None else
                 dict(tau=float(taus[k]), f1=float(f1c[k]), far=float(far[k])))

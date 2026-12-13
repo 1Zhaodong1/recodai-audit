@@ -1,7 +1,7 @@
 # Audit protocol
 
 Five independent steps, each producing evidence that does not depend on the
-others. This is the protocol described in Section IV-A of the paper. It is
+others. This is the protocol described in Section 4.1 of the paper. It is
 released so that the same checks can be applied to other forensic pipelines.
 
 ## Step 1 — configuration versus constructor signature
@@ -77,4 +77,4 @@ A description stage with no corresponding call is a documentation defect
 - It cannot tell whether a defect was deliberate or accidental.
 - It cannot establish prevalence: one release is one data point.
 - It only covers the stages that are re-trained. Here the instance-pair
-  verification stage is audited in Step 4 but not re-trained.
+  verification stage is audited in Step 5 but not re-trained.

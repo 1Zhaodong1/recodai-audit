@@ -1,0 +1,22 @@
+{
+  "source": "kaggle_mask_probe_v3",
+  "date": "2026-12-12",
+  "checked_forged_samples": 200,
+  "augmented_gt_positive_ratio": {
+    "mean": 0.05138,
+    "median": 0.02307
+  },
+  "augmented_gt_zero_masks": "3/200 (from probe v2)",
+  "augmented_gt_gt_0.001": "197/200 (from probe v2)",
+  "original_mask_positive_ratio": {
+    "mean": 0.05282,
+    "median": 0.02199
+  },
+  "retained_fraction_original_positives_in_gt": {
+    "mean": 0.281972,
+    "median": 0.150247,
+    "lt_0.01": "56/200",
+    "lt_0.10": "83/200"
+  },
+  "note": "Augmented target is not the original annotation: median 85% of original positive pixels are absent; partial spatial overlap occurs when synthetic regions overlap the original tampered area."
+}

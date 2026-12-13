@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Full-validation evaluation of the twelve ablation runs.
+"""Full-validation evaluation of the twenty ablation runs.
 
 Evaluates every checkpoint on the full validation split (550 forged and 475
 authentic images), with the letterbox preprocessing used during training:
@@ -10,8 +10,9 @@ For each run it reports
   * per-image pixel F1, precision and recall on the forged images (550);
   * pixel-level and image-level false-positive rates on authentic images (475);
   * pixel F1 stratified by the fraction of positive pixels in the ground truth;
-and at the end the cell means, the three factorial effects and the per-seed
-values. These are the numbers in Tables III-IV and Fig. 2 of the paper.
+and at the end the cell means with the sample standard deviation over the five
+seeds (ddof=1), the three factorial effects and the per-seed values. These are
+the numbers in Tables 3-4 and Fig. 1 of the paper.
 
 Usage:
     python audit/eval_full.py --root <DATA_ROOT> --splits splits/ \
@@ -195,12 +196,13 @@ def main():
           f"{'FP_img':>7} {'tiny':>7} {'small':>7} {'large':>7}")
     means = {}
     for cell in ("E1", "E2", "E3", "E4"):
-        rs = [results[(cell, s)] for s in ("42", "2024", "7") if (cell, s) in results]
+        rs = [results[(cell, s)] for s in ("42", "2024", "7", "1", "2")
+              if (cell, s) in results]
         if not rs:
             continue
         f1s = [r["f1"] for r in rs]
         means[cell] = float(np.mean(f1s))
-        print(f"{cell:>5} {np.mean(f1s):8.4f} {np.std(f1s):7.4f} "
+        print(f"{cell:>5} {np.mean(f1s):8.4f} {np.std(f1s, ddof=1):7.4f} "
               f"{np.mean([r['precision'] for r in rs]):7.4f} "
               f"{np.mean([r['recall'] for r in rs]):7.4f} "
               f"{np.mean([r['fp_img'] for r in rs]):7.4f} "
