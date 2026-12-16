@@ -11,6 +11,9 @@ entries differ between runs; everything else is inherited from the base file.
 | E3 | `DiceLoss(use_sigmoid=True, loss_weight=2.0)` | `p_real=0.5` |
 | E4 | `BinaryDiceLoss(loss_weight=2.0)` | `p_real=0.5` |
 
+`p_real` is supplied by `audit/patch_p_real.py`, applied to the audited code
+copy before training (the shipped augmentation classes accept no `p_real`).
+
 Seeds: 42, 2024, 7. Training horizon: 1,000 iterations per cell (schedule
 horizon 3,000, polynomial decay, power 0.9, η_min 1e-6).
 

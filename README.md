@@ -73,6 +73,15 @@ done
 Each cell differs only in two keys: the Dice entry of the decode head
 (`DiceLoss` with `use_sigmoid=True` versus `BinaryDiceLoss`) and the real-mask
 mixing probability of the tampering augmentation (`p_real=0.0` versus `0.5`).
+The audited augmentation classes do not accept `p_real` as shipped; before training,
+apply the runtime patch used for all experiments:
+
+```bash
+python audit/patch_p_real.py --code <AUDITED_REPO>
+```
+
+With `p_real=0.5`, half of the samples keep the released binary annotation and half
+receive the augmentation-rebuilt mask; `p_real=0.0` (E1, E2) never keeps the original mask.
 Seeds are 42, 2024, 7, 1 and 2. All other settings are inherited from the base file.
 
 `audit/binary_dice_loss.py` contains the corrected loss used for the "active"

@@ -16,6 +16,17 @@ docker run --rm recodai-audit python audit/sweep_per_image.py       # operating 
 
 ## Training and evaluation (GPU, Kaggle)
 
+Before training, apply the real-mask mixing patch to the audited code copy:
+
+```bash
+python audit/patch_p_real.py --code <AUDITED_REPO>
+```
+
+The patch is required for E3/E4 (`p_real=0.5`); E1/E2 use `p_real=0.0` and are
+unchanged. The patch reproduces the Kaggle-notebook transformation used for the
+reported runs.
+
+
 The paper reports 72 experimental runs in five groups, requiring about 16
 GPU-hours of training; including re-runs used to recover corrupted checkpoints
 and to produce per-image records, all experiments used about 25 GPU-hours on one
